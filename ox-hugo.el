@@ -3092,7 +3092,9 @@ and rewrite link paths to make blogging more seamless."
                             (t
                              ""))))
                         (t ;; attachments like foo.png
-                         (org-hugo--attachment-rewrite-maybe path1 info)))))
+                         (let ((path-rw (org-hugo--attachment-rewrite-maybe path1 info)))
+                           (unless desc (setq desc path-rw))
+                           path-rw)))))
                     (t
                      raw-path)))
              (link-param-str (org-string-nw-p (org-trim link-param-str))))

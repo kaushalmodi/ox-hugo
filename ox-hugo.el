@@ -3092,7 +3092,9 @@ and rewrite link paths to make blogging more seamless."
                             (t
                              ""))))
                         (t ;; attachments like foo.png
-                         (org-hugo--attachment-rewrite-maybe path1 info)))))
+                         (let ((path-rw (org-hugo--attachment-rewrite-maybe path1 info)))
+                           (unless desc (setq desc path-rw))
+                           path-rw)))))
                     (t
                      raw-path)))
              (link-param-str (org-string-nw-p (org-trim link-param-str))))
@@ -3301,7 +3303,7 @@ INFO is a plist used as a communication channel."
                        (file-name-as-directory org-hugo-default-static-subdirectory-for-externals)
                        (file-name-nondirectory path-unhexified)))))
                    (dest-path (concat dest-dir file-name-relative-path))
-                   (dest-path-dir (file-name-directory dest-path)))
+                   (dest-path-dir (file-name-directory (directory-file-name dest-path))))
               ;; The `dest-dir' would already exist.  But if
               ;; `file-name-relative-path' is "images/image.png" or
               ;; "foo/bar.txt", it's likely that "`dest-dir'/images"
@@ -3317,7 +3319,9 @@ INFO is a plist used as a communication channel."
               ;; doesn't exist in the static dir.
               (when (file-newer-than-file-p path-true dest-path)
                 (message "[ox-hugo] Copied %S to %S" path-true dest-path)
-                (copy-file path-true dest-path :ok-if-already-exists))
+                (if (file-directory-p path-true)
+                    (copy-directory path-true dest-path-dir)
+                (copy-file path-true dest-path :ok-if-already-exists)))
               (setq ret (if (and bundle-dir
                                  (string= bundle-dir dest-dir))
                             ;; If attachments are copied to the bundle
